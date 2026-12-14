@@ -1,6 +1,6 @@
 import WebSocket from 'ws';
 
-const LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-2.0-flash-live-001';
+const LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-4-live';
 
 const SYSTEM_INSTRUCTION = `You are ReLife AI, a friendly and knowledgeable sustainability repair expert.
 You help users identify broken household items through their camera and guide them through repairs.
