@@ -56,12 +56,12 @@ function AudioWaveform({ level, isActive, color = '#34d399' }: { level: number; 
   return <canvas ref={canvasRef} width={192} height={40} style={{ width: '100%', height: 40 }} />;
 }
 
-function StatusDot({ active, color = 'emerald' }: { active: boolean; color?: string }) {
+function StatusDot({ active }: { active: boolean }) {
   return (
     <div className="relative flex items-center justify-center">
-      <div className={`w-2.5 h-2.5 rounded-full ${active ? `bg-${color}-400` : 'bg-slate-600'}`} />
+      <div className={`w-2.5 h-2.5 rounded-full ${active ? 'bg-emerald-400' : 'bg-slate-600'}`} />
       {active && (
-        <div className={`absolute w-2.5 h-2.5 rounded-full bg-${color}-400 animate-ping`} />
+        <div className="absolute w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
       )}
     </div>
   );
@@ -85,6 +85,7 @@ export default function RealtimeScreen() {
     captureCounter,
     micLevel,
     error: liveError,
+    clearError,
     connect,
     disconnect,
     sendText,
@@ -410,7 +411,7 @@ export default function RealtimeScreen() {
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-md px-4 py-3 rounded-xl text-sm text-red-200 flex items-center gap-3"
           style={{ background: 'rgba(220, 38, 38, 0.15)', border: '1px solid rgba(220, 38, 38, 0.2)', backdropFilter: 'blur(12px)' }}>
           <span>⚠️ {liveError}</span>
-          <button onClick={() => {}} className="text-red-300 hover:text-white ml-auto text-lg">×</button>
+          <button onClick={clearError} className="text-red-300 hover:text-white ml-auto text-lg">×</button>
         </div>
       )}
     </div>

@@ -15,7 +15,7 @@ export const analyzeItem = catchAsync(async (req, res, next) => {
     analyzeImageWithGemini(imageBase64, mimeType || 'image/jpeg'),
     getSession(sessionId)
       .catch(() => null)
-      .then(s => s ?? createSession(req.user.id)
+      .then(s => s ?? createSession(req.user.id, sessionId)
         .catch(() => ({ sessionId, userId: req.user.id, conversationHistory: [], visualAnalyses: [] }))
       ),
   ]);

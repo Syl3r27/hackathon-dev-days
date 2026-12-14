@@ -6,6 +6,7 @@
 
 :root {
   --bg-color: #faf7f2;
+  --bg-main: #faf7f2;
   --bg-alt: #f1edeb;
   --text-main: #1a1c19;
   --text-muted: #5e635b;
@@ -116,6 +117,22 @@ h1, h2, h3, h4, .font-serif {
 .primary-btn > span {
   position: relative;
   z-index: 2;
+}
+
+.secondary-btn {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--text-main);
+  border-color: var(--accent-main);
+  font-weight: 500;
+  border-radius: 999px;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.secondary-btn:hover {
+  background: var(--accent-light);
+  transform: translateY(-2px);
 }
 
 .cam-corner { position: absolute; width: 24px; height: 24px; border-color: var(--accent-main); border-style: solid; transition: all 0.3s ease; }

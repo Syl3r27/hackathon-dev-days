@@ -1,8 +1,6 @@
 import WebSocket from 'ws';
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-2.0-flash-live-001';
-const GEMINI_WS_URL = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${GEMINI_API_KEY}`;
 
 const SYSTEM_INSTRUCTION = `You are ReLife AI, a friendly and knowledgeable sustainability repair expert.
 You help users identify broken household items through their camera and guide them through repairs.
@@ -31,13 +29,25 @@ Always be encouraging about repair attempts, even for beginners.`;
 export function createLiveSession(clientWs, user) {
   console.log(`[LiveProxy] Creating session for user ${user.email}`);
 
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    console.warn('[LiveProxy] GEMINI_API_KEY not configured');
+    if (clientWs.readyState === WebSocket.OPEN) {
+      clientWs.send(JSON.stringify({ error: 'GEMINI_API_KEY is not configured on the backend.' }));
+      clientWs.close();
+    }
+    return;
+  }
+
+  const geminiWsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${apiKey}`;
+
   let geminiWs = null;
   let isSetupComplete = false;
   let messageQueue = [];
 
   // ── Connect to Gemini Live API ────────────────────────────────────────────
   try {
-    geminiWs = new WebSocket(GEMINI_WS_URL);
+    geminiWs = new WebSocket(geminiWsUrl);
   } catch (err) {
     console.error('[LiveProxy] Failed to create Gemini WS:', err.message);
     clientWs.send(JSON.stringify({ error: 'Failed to connect to Gemini Live API' }));

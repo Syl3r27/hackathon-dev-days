@@ -454,6 +454,10 @@ export function useGeminiLive() {
     });
   }, []);
 
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
   // ── Cleanup on unmount ────────────────────────────────────────────────────
   useEffect(() => {
     return () => { disconnect(); };
@@ -471,6 +475,7 @@ export function useGeminiLive() {
     captureCounter,
     micLevel,
     error,
+    clearError,
     connect,
     disconnect,
     sendText,

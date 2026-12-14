@@ -36,7 +36,9 @@ async function request<T>(path: string, options: RequestInit = {}, retry = true)
     ...options
   });
 
-  if (res.status === 401 && retry) {
+  const isAuthEndpoint = path.startsWith('/api/auth/login') || path.startsWith('/api/auth/register') || path.startsWith('/api/auth/refresh');
+
+  if (res.status === 401 && retry && !isAuthEndpoint && accessToken) {
     const code = await res.json().then(d => d.code).catch(() => null);
     if (code === 'TOKEN_EXPIRED') {
       const newToken = await refreshAccessToken();

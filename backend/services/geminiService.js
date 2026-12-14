@@ -1,10 +1,24 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-// gemini-1.5-flash: 1,500 req/day free vs 20/day for preview models
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-// Cache model instance — avoids SDK overhead on every call
-const model = genAI.getGenerativeModel({ model: MODEL });
+let cachedModel = null;
+let warnedMissingKey = false;
+
+function getModel() {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    if (!warnedMissingKey) {
+      warnedMissingKey = true;
+      console.warn('[Gemini] GEMINI_API_KEY not set — returning fallback responses.');
+    }
+    return null;
+  }
+  if (!cachedModel) {
+    const genAI = new GoogleGenerativeAI(apiKey);
+    cachedModel = genAI.getGenerativeModel({ model: MODEL });
+  }
+  return cachedModel;
+}
 
 // ── Step 1: Visual Analysis ────────────────────────────────────────────────────
 const VISION_PROMPT = `You are a visual analyst for a sustainability repair app.
@@ -56,6 +70,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
  * Parses the first JSON object from the response text.
  */
 async function generateJsonFromPrompt(promptContent, fallback, errorContext, maxRetries = 2) {
+  const model = getModel();
+  if (!model) return fallback;
+
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       const result = await model.generateContent(promptContent);

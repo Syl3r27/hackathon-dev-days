@@ -15,8 +15,8 @@ import { createLiveSession } from './services/liveProxyService.js';
 
 const app = express();
 
-// Initialize Database connection
-connectDB();
+// Initialize Database connection (falls back to local store if MongoDB unavailable)
+await connectDB();
 
 const PORT = process.env.PORT || 3001;
 
